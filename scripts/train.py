@@ -3,6 +3,9 @@
     python -m anpr.synthetic --n 1500
     python scripts/train.py --epochs 20
 """
+import sys
+from pathlib import Path as _P
+sys.path.insert(0, str(_P(__file__).resolve().parents[1]))  # run from anywhere
 import argparse
 import shutil
 from pathlib import Path

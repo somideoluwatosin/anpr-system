@@ -1,4 +1,7 @@
 """End-to-end accuracy on the validation images: how many plates are read exactly right."""
+import sys
+from pathlib import Path as _P
+sys.path.insert(0, str(_P(__file__).resolve().parents[1]))  # run from anywhere
 import argparse
 import csv
 from pathlib import Path
