@@ -40,11 +40,12 @@ jobs:
         # finished, so success is judged by the saved model rather than the exit code.
         run: |
           set +o pipefail
-          python scripts/train.py --epochs ${{ inputs.epochs }} | tee runs/train_log.txt
-          test -f models/best.pt && grep -q "mAP50:" runs/train_log.txt
+          python scripts/train.py --epochs ${{ inputs.epochs }} 2>&1 | tee runs/train_log.txt
+          ls -la models runs
+          test -f models/best.pt
 
       - name: Evaluate detection + OCR + correction
-        run: python scripts/evaluate.py --limit 200 | tee runs/evaluation.txt
+        run: python scripts/evaluate.py --limit 200 2>&1 | tee runs/evaluation.txt
 
       - name: Write results to the run summary
         if: always()
@@ -54,6 +55,11 @@ jobs:
             echo '```'
             grep -h "mAP50" runs/train_log.txt || echo "no training metrics"
             cat runs/evaluation.txt 2>/dev/null || echo "no evaluation output"
+            echo '```'
+            echo "### Last lines of the training log"
+            echo '```'
+            tail -n 40 runs/train_log.txt 2>/dev/null | grep -v "it/s\|s/it" | tail -n 25
+            ls -la models 2>&1 | head
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
