@@ -19,7 +19,7 @@ ap.add_argument("--imgsz", type=int, default=416)
 a = ap.parse_args()
 
 model = YOLO("yolov8n.pt")  # small pretrained model, downloaded on first run
-model.train(data=a.data, epochs=a.epochs, imgsz=a.imgsz, batch=16, device="cpu", workers=2, project="runs/detect", name="plates", exist_ok=True)
+model.train(data=a.data, epochs=a.epochs, imgsz=a.imgsz, batch=16, device="cpu", workers=0, project="runs/detect", name="plates", exist_ok=True)
 best = Path(model.trainer.best)  # wherever this version of ultralytics saved it
 Path("models").mkdir(exist_ok=True)
 shutil.copy(best, "models/best.pt")
