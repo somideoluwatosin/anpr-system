@@ -1,0 +1,51 @@
+name: train model
+
+# Run by hand from the Actions tab: generates the synthetic dataset, fine-tunes
+# YOLOv8n on GitHub's servers, evaluates the full pipeline and saves the results.
+on:
+  workflow_dispatch:
+    inputs:
+      epochs:
+        description: "Training epochs"
+        default: "20"
+      images:
+        description: "Synthetic images to generate"
+        default: "1500"
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install CPU PyTorch and dependencies
+        run: |
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+
+      - name: Generate synthetic dataset
+        run: |
+          mkdir -p runs
+          python -m anpr.synthetic --n ${{ inputs.images }}
+
+      - name: Train YOLOv8n
+        run: python scripts/train.py --epochs ${{ inputs.epochs }} | tee runs/train_log.txt
+
+      - name: Evaluate detection + OCR + correction
+        run: python scripts/evaluate.py --limit 200 | tee runs/evaluation.txt
+
+      - name: Save model and results
+        uses: actions/upload-artifact@v4
+        with:
+          name: anpr-model-and-results
+          path: |
+            runs/detect/plates/weights/best.pt
+            runs/detect/plates/*.png
+            runs/detect/plates/*.jpg
+            runs/detect/plates/results.csv
+            runs/train_log.txt
+            runs/evaluation.txt

@@ -13,6 +13,8 @@ a = ap.parse_args()
 
 reader = PlateReader(a.weights)
 rows = [r for r in csv.DictReader(open(Path(a.data) / "plates.csv")) if r["split"] == "val"][: a.limit]
+import os
+os.makedirs("runs", exist_ok=True)
 detected = raw_ok = fixed_ok = 0
 for r in rows:
     found = reader.read(str(Path(a.data) / "images" / "val" / r["image"]))
