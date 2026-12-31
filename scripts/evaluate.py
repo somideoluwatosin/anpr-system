@@ -7,7 +7,7 @@ from anpr.pipeline import PlateReader
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--data", default="data/synthetic")
-ap.add_argument("--weights", default="runs/detect/plates/weights/best.pt")
+ap.add_argument("--weights", default="models/best.pt")
 ap.add_argument("--limit", type=int, default=200)
 a = ap.parse_args()
 
@@ -25,6 +25,8 @@ for r in rows:
     raw_ok += best.reading.raw.replace(" ", "").upper() == r["plate"]
     fixed_ok += best.reading.plate == r["plate"]
 n = len(rows)
+if n == 0:
+    raise SystemExit("No validation images found - generate the dataset first")
 print(f"Images: {n}")
 print(f"Plate detected:            {detected / n:.1%}")
 print(f"Exact read, OCR only:      {raw_ok / n:.1%}")

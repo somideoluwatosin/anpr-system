@@ -1,7 +1,7 @@
 """Read number plates from an image: detect (YOLOv8) -> crop -> OCR (EasyOCR) -> correct.
 
 Usage:
-    python -m anpr.pipeline path/to/image.jpg --weights runs/detect/plates/weights/best.pt
+    python -m anpr.pipeline path/to/image.jpg --weights models/best.pt
 """
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ class PlateReader:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("image")
-    ap.add_argument("--weights", default="runs/detect/plates/weights/best.pt")
+    ap.add_argument("--weights", default="models/best.pt")
     a = ap.parse_args()
     for d in PlateReader(a.weights).read(a.image):
         status = "valid" if d.reading.is_valid else "unreadable"

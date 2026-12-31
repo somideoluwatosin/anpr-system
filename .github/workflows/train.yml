@@ -7,7 +7,7 @@ on:
     inputs:
       epochs:
         description: "Training epochs"
-        default: "20"
+        default: "10"
       images:
         description: "Synthetic images to generate"
         default: "1500"
@@ -15,6 +15,9 @@ on:
 jobs:
   train:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash  # bash -eo pipefail: a failing script fails the step even when piped to tee
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
@@ -38,14 +41,26 @@ jobs:
       - name: Evaluate detection + OCR + correction
         run: python scripts/evaluate.py --limit 200 | tee runs/evaluation.txt
 
+      - name: Write results to the run summary
+        if: always()
+        run: |
+          {
+            echo "## ANPR results"
+            echo '```'
+            grep -h "mAP50" runs/train_log.txt || echo "no training metrics"
+            cat runs/evaluation.txt 2>/dev/null || echo "no evaluation output"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Save model and results
         uses: actions/upload-artifact@v4
         with:
           name: anpr-model-and-results
+          if-no-files-found: error
           path: |
-            runs/detect/plates/weights/best.pt
-            runs/detect/plates/*.png
-            runs/detect/plates/*.jpg
-            runs/detect/plates/results.csv
+            models/best.pt
+            runs/plates/*.png
+            runs/plates/*.jpg
+            runs/plates/results.csv
             runs/train_log.txt
             runs/evaluation.txt
